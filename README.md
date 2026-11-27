@@ -1,6 +1,6 @@
 # cdtt_nhom20_phongtro: Trợ lý tìm trọ Hai Bà Trưng
 
-![CI](https://github.com/<tai-khoan>/cdtt_nhom20_phongtro/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/QuangTrung1008/cdtt_nhom20_phongtro/actions/workflows/ci.yml/badge.svg)
 
 AI Agent giúp sinh viên tìm phòng trọ quanh ĐH Bách khoa, ĐH Xây dựng và ĐH Kinh tế Quốc dân (Hà Nội). Sinh viên nói nhu cầu bằng tiếng Việt tự nhiên; agent ghi nhớ thành hồ sơ qua nhiều lượt chat, lọc trong 117 tin đăng thật, giải thích vì sao từng phòng phù hợp và cảnh báo điểm cần hỏi lại chủ nhà.
 

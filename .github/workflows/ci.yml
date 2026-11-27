@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-eval:
+    runs-on: ubuntu-latest
+    env:
+      AGENT_MODE: rule   # CI không dùng API key: chạy chế độ quy tắc, không tốn quota
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Cài thư viện
+        run: pip install -r requirements.txt
+      - name: Unit test
+        run: python -m pytest -q
+      - name: Eval (tập chính)
+        run: python evals/run_evals.py
+      - name: Eval (tập holdout độc lập)
+        run: python evals/run_evals.py --dataset holdout
+      - name: Lưu báo cáo eval
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-reports
+          path: evals/results/*.md

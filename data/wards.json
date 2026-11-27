@@ -1,0 +1,321 @@
+{
+  "_note": "Phân nhóm phường cũ -> phường mới theo cách phân loại của trang Phongtro123 (tháng 10/2026). Toạ độ các tuyến phố là ước lượng để làm demo, cần đối chiếu bản đồ và văn bản hành chính chính thức trước khi dùng thật. Các tuyến phố có price_band = null được thêm khi nhập dữ liệu thật (11/2026); toạ độ vẫn là ước lượng.",
+  "new_wards": {
+    "Bạch Mai": [
+      "Bách Khoa",
+      "Bạch Mai",
+      "Cầu Dền",
+      "Minh Khai",
+      "Quỳnh Lôi",
+      "Quỳnh Mai",
+      "Thanh Nhàn",
+      "Đồng Tâm"
+    ],
+    "Hai Bà Trưng": [
+      "Lê Đại Hành",
+      "Nguyễn Du",
+      "Phạm Đình Hổ",
+      "Phố Huế",
+      "Đống Mác"
+    ],
+    "Vĩnh Tuy": [
+      "Vĩnh Tuy",
+      "Thanh Lương",
+      "Mai Động"
+    ]
+  },
+  "streets": [
+    {
+      "street": "Tạ Quang Bửu",
+      "old_ward": "Bách Khoa",
+      "lat": 21.0021,
+      "lon": 105.8478,
+      "price_band": [
+        1500000,
+        3500000
+      ]
+    },
+    {
+      "street": "Trần Đại Nghĩa",
+      "old_ward": "Bách Khoa",
+      "lat": 21.0003,
+      "lon": 105.8456,
+      "price_band": [
+        1400000,
+        3200000
+      ]
+    },
+    {
+      "street": "Lê Thanh Nghị",
+      "old_ward": "Bách Khoa",
+      "lat": 21.0016,
+      "lon": 105.8462,
+      "price_band": [
+        1600000,
+        3800000
+      ]
+    },
+    {
+      "street": "Giải Phóng",
+      "old_ward": "Đồng Tâm",
+      "lat": 20.9978,
+      "lon": 105.8414,
+      "price_band": [
+        1500000,
+        3500000
+      ]
+    },
+    {
+      "street": "Đại La",
+      "old_ward": "Đồng Tâm",
+      "lat": 20.9963,
+      "lon": 105.8472,
+      "price_band": [
+        1500000,
+        3300000
+      ]
+    },
+    {
+      "street": "Bạch Mai",
+      "old_ward": "Cầu Dền",
+      "lat": 21.0042,
+      "lon": 105.8512,
+      "price_band": [
+        2000000,
+        4500000
+      ]
+    },
+    {
+      "street": "Hồng Mai",
+      "old_ward": "Quỳnh Lôi",
+      "lat": 21.0009,
+      "lon": 105.8531,
+      "price_band": [
+        1600000,
+        3500000
+      ]
+    },
+    {
+      "street": "Quỳnh Mai",
+      "old_ward": "Quỳnh Mai",
+      "lat": 20.9988,
+      "lon": 105.8562,
+      "price_band": [
+        1600000,
+        3500000
+      ]
+    },
+    {
+      "street": "Thanh Nhàn",
+      "old_ward": "Thanh Nhàn",
+      "lat": 21.0046,
+      "lon": 105.8561,
+      "price_band": [
+        1800000,
+        4000000
+      ]
+    },
+    {
+      "street": "Võ Thị Sáu",
+      "old_ward": "Thanh Nhàn",
+      "lat": 21.008,
+      "lon": 105.8579,
+      "price_band": [
+        1600000,
+        4200000
+      ]
+    },
+    {
+      "street": "Minh Khai",
+      "old_ward": "Minh Khai",
+      "lat": 20.9959,
+      "lon": 105.8581,
+      "price_band": [
+        1800000,
+        4500000
+      ]
+    },
+    {
+      "street": "Lạc Trung",
+      "old_ward": "Minh Khai",
+      "lat": 21.0019,
+      "lon": 105.8652,
+      "price_band": [
+        1600000,
+        3500000
+      ]
+    },
+    {
+      "street": "Kim Ngưu",
+      "old_ward": "Thanh Lương",
+      "lat": 21.0052,
+      "lon": 105.8612,
+      "price_band": [
+        1800000,
+        4000000
+      ]
+    },
+    {
+      "street": "Vĩnh Tuy",
+      "old_ward": "Vĩnh Tuy",
+      "lat": 20.9992,
+      "lon": 105.8748,
+      "price_band": [
+        1800000,
+        4000000
+      ]
+    },
+    {
+      "street": "Lò Đúc",
+      "old_ward": "Phạm Đình Hổ",
+      "lat": 21.0139,
+      "lon": 105.8581,
+      "price_band": [
+        2400000,
+        5500000
+      ]
+    },
+    {
+      "street": "Phố Huế",
+      "old_ward": "Phố Huế",
+      "lat": 21.0148,
+      "lon": 105.8512,
+      "price_band": [
+        3000000,
+        6500000
+      ]
+    },
+    {
+      "street": "Lê Đại Hành",
+      "old_ward": "Lê Đại Hành",
+      "lat": 21.0108,
+      "lon": 105.8481,
+      "price_band": [
+        2800000,
+        6000000
+      ]
+    },
+    {
+      "street": "Nguyễn Du",
+      "old_ward": "Nguyễn Du",
+      "lat": 21.0176,
+      "lon": 105.8471,
+      "price_band": [
+        3500000,
+        7000000
+      ]
+    },
+    {
+      "street": "Tân Lạc",
+      "old_ward": "Đồng Tâm",
+      "lat": 20.9968,
+      "lon": 105.8458,
+      "price_band": null
+    },
+    {
+      "street": "An Sơn",
+      "old_ward": "Đồng Tâm",
+      "lat": 20.996,
+      "lon": 105.847,
+      "price_band": null
+    },
+    {
+      "street": "Phố Vọng",
+      "old_ward": "Đồng Tâm",
+      "lat": 20.996,
+      "lon": 105.844,
+      "price_band": null
+    },
+    {
+      "street": "Đại Cồ Việt",
+      "old_ward": "Bách Khoa",
+      "lat": 21.0078,
+      "lon": 105.848,
+      "price_band": null
+    },
+    {
+      "street": "Đê Tô Hoàng",
+      "old_ward": "Cầu Dền",
+      "lat": 21.009,
+      "lon": 105.8492,
+      "price_band": null
+    },
+    {
+      "street": "Giếng Mứt",
+      "old_ward": "Bạch Mai",
+      "lat": 21.0,
+      "lon": 105.8508,
+      "price_band": null
+    },
+    {
+      "street": "Ngõ Quỳnh",
+      "old_ward": "Thanh Nhàn",
+      "lat": 21.003,
+      "lon": 105.854,
+      "price_band": null
+    },
+    {
+      "street": "Gốc Đề",
+      "old_ward": "Minh Khai",
+      "lat": 20.9975,
+      "lon": 105.8545,
+      "price_band": null
+    },
+    {
+      "street": "Trần Khát Chân",
+      "old_ward": "Thanh Nhàn",
+      "lat": 21.0087,
+      "lon": 105.8565,
+      "price_band": null
+    },
+    {
+      "street": "Nguyễn Khoái",
+      "old_ward": "Thanh Lương",
+      "lat": 21.003,
+      "lon": 105.87,
+      "price_band": null
+    },
+    {
+      "street": "Dương Văn Bé",
+      "old_ward": "Vĩnh Tuy",
+      "lat": 20.999,
+      "lon": 105.869,
+      "price_band": null
+    },
+    {
+      "street": "Mạc Thị Bưởi",
+      "old_ward": "Vĩnh Tuy",
+      "lat": 20.9995,
+      "lon": 105.8705,
+      "price_band": null
+    },
+    {
+      "street": "Yên Lạc",
+      "old_ward": "Vĩnh Tuy",
+      "lat": 20.9985,
+      "lon": 105.873,
+      "price_band": null
+    },
+    {
+      "street": "Tam Trinh",
+      "old_ward": "Mai Động",
+      "lat": 20.992,
+      "lon": 105.864,
+      "price_band": null
+    },
+    {
+      "street": "Phùng Khắc Khoan",
+      "old_ward": "Lê Đại Hành",
+      "lat": 21.0122,
+      "lon": 105.8488,
+      "price_band": null
+    },
+    {
+      "street": "Tô Hiến Thành",
+      "old_ward": "Lê Đại Hành",
+      "lat": 21.0135,
+      "lon": 105.8478,
+      "price_band": null
+    }
+  ]
+}

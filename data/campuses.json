@@ -1,0 +1,32 @@
+[
+  {
+    "id": "hust",
+    "name": "Đại học Bách khoa Hà Nội",
+    "short_name": "Bách khoa",
+    "address": "Số 1 Đại Cồ Việt",
+    "lat": 21.0057,
+    "lon": 105.843,
+    "aliases": ["bach khoa", "dhbk", "dh bk", "bk", "hust", "dai hoc bach khoa", "truong bach khoa", "bkhn"],
+    "coords_approximate": true
+  },
+  {
+    "id": "neu",
+    "name": "Đại học Kinh tế Quốc dân",
+    "short_name": "Kinh tế Quốc dân",
+    "address": "207 Giải Phóng",
+    "lat": 20.9996,
+    "lon": 105.8426,
+    "aliases": ["kinh te quoc dan", "ktqd", "neu", "dh kinh te quoc dan", "kinh te qd"],
+    "coords_approximate": true
+  },
+  {
+    "id": "huce",
+    "name": "Đại học Xây dựng Hà Nội",
+    "short_name": "Xây dựng",
+    "address": "55 Giải Phóng",
+    "lat": 21.0032,
+    "lon": 105.8438,
+    "aliases": ["xay dung", "dhxd", "dh xd", "huce", "nuce", "dai hoc xay dung", "truong xay dung"],
+    "coords_approximate": true
+  }
+]

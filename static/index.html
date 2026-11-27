@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trợ lý tìm trọ Hai Bà Trưng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<style>
+:root {
+  --bg: #EEF1F3; --surface: #FFFFFF; --surface-2: #F6F8F9; --ink: #1A2230; --ink-soft: #566173;
+  --line: #D5DBE1; --enamel: #1E4D8F; --enamel-ink: #FFFFFF; --ochre: #D8A429; --ochre-soft: #F6E7BF;
+  --moss: #2F6B4F; --brick: #A8432C; --user: #1E4D8F; --user-ink: #FFFFFF;
+  --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161C; --surface: #1A2029; --surface-2: #212833; --ink: #E6EAF0; --ink-soft: #9AA5B4;
+    --line: #2E3744; --enamel: #3F78C9; --enamel-ink: #FFFFFF; --ochre: #E3B54A; --ochre-soft: #3A3220;
+    --moss: #6FBF95; --brick: #E07B62; --user: #3F78C9; --user-ink: #FFFFFF; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.55; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+
+.app { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
+header h1 { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--ink-soft); font-size: 13px; }
+.header-text { flex: 1 1 260px; min-width: 0; }
+.mode { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-soft); white-space: nowrap; }
+.btn-quiet { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+.btn-quiet:hover { background: var(--surface-2); }
+
+main { display: grid; grid-template-columns: minmax(340px, 420px) 1fr; min-height: 0; }
+.chat-col { display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--surface); min-height: 0; }
+.profile { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+.profile h2, .results-head h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; color: var(--ink-soft); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 3px 4px 3px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+.chip.soft { border-style: dashed; }
+.chip button { border: none; background: none; cursor: pointer; width: 20px; height: 20px; border-radius: 50%; color: var(--ink-soft); line-height: 1; }
+.chip button:hover { background: var(--line); color: var(--ink); }
+.chips-empty { font-size: 13px; color: var(--ink-soft); }
+
+.messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 92%; padding: 10px 14px; border-radius: 14px; white-space: normal; overflow-wrap: anywhere; }
+.msg.user { align-self: flex-end; background: var(--user); color: var(--user-ink); border-bottom-right-radius: 4px; }
+.msg.bot { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.msg.bot.blocked { border-color: var(--brick); }
+.msg ul { margin: 6px 0; padding-left: 18px; }
+.msg p { margin: 0 0 6px; } .msg p:last-child { margin-bottom: 0; }
+.msg .src { font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+.typing { color: var(--ink-soft); font-size: 13px; padding: 0 16px 8px; min-height: 22px; }
+.examples { display: flex; flex-direction: column; gap: 8px; }
+.examples p { margin: 0 0 4px; color: var(--ink-soft); font-size: 14px; }
+.example { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; cursor: pointer; font-size: 14px; }
+.example:hover { border-color: var(--enamel); }
+
+.composer { display: flex; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line); }
+.composer input { flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); }
+.composer button { padding: 0 18px; border-radius: 10px; border: none; background: var(--enamel); color: var(--enamel-ink); font-weight: 600; cursor: pointer; }
+.composer button:disabled { opacity: .5; cursor: default; }
+
+.result-col { display: grid; grid-template-rows: minmax(240px, 46%) minmax(0, 1fr); min-height: 0; overflow: hidden; }
+#map { width: 100%; height: 100%; background: var(--surface-2); }
+.results { overflow-y: auto; min-height: 0; padding: 16px 20px 24px; }
+.results-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.results-head span { font-size: 13px; color: var(--ink-soft); }
+.room-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.empty { color: var(--ink-soft); font-size: 14px; max-width: 60ch; }
+
+/* Phân trang kết quả */
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 18px; font-variant-numeric: tabular-nums; }
+.pager[hidden] { display: none; }
+.pager button { min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 14px; }
+.pager button:hover:not(:disabled):not([aria-current]) { border-color: var(--enamel); }
+.pager button[aria-current="page"] { background: var(--enamel); border-color: var(--enamel); color: var(--enamel-ink); font-weight: 600; cursor: default; }
+.pager button:disabled { opacity: .45; cursor: default; }
+.pager .gap { min-width: 20px; text-align: center; color: var(--ink-soft); }
+.room-list.loading { opacity: .5; transition: opacity .15s; }
+.relax { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+.relax button { border: 1px dashed var(--ochre); background: var(--ochre-soft); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
+
+/* Thẻ phòng: "biển số nhà" men xanh là điểm nhấn duy nhất */
+.room { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; }
+.room.active { border-color: var(--enamel); box-shadow: 0 0 0 1px var(--enamel); }
+.room-top { display: flex; gap: 12px; align-items: flex-start; }
+.plate { flex: none; background: var(--enamel); color: var(--enamel-ink); border-radius: 7px; padding: 4px; min-width: 88px; text-align: center; }
+.plate-inner { border: 1.5px solid rgba(255,255,255,.85); border-radius: 4px; padding: 3px 8px; }
+.plate .no { display: block; font-size: 11px; font-weight: 500; opacity: .9; }
+.plate .price { display: block; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.room h3 { font-size: 15px; font-weight: 600; margin: 0 0 2px; line-height: 1.35; }
+.room .addr { font-size: 13px; color: var(--ink-soft); margin: 0; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.facts b { font-weight: 600; }
+.reasons, .caveats { list-style: none; margin: 0; padding: 0; font-size: 13px; display: grid; gap: 3px; }
+.reasons li::before { content: "✓"; color: var(--moss); font-weight: 700; margin-right: 6px; }
+.caveats li::before { content: "!"; color: var(--brick); font-weight: 700; margin-right: 8px; margin-left: 2px; }
+/* Khối tổng tiền ước tính mỗi tháng */
+.cost { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.cost-total { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cost-total span { color: var(--ink-soft); }
+.cost-total b { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+.cost-sub { margin: 0; color: var(--ink-soft); }
+.cost-items { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); }
+.cost-items dt, .cost-items dd { margin: 0; } .cost-items dd { text-align: right; }
+.cost-note { margin: 6px 0 0; color: var(--ink-soft); font-size: 12px; }
+.demo-note { font-size: 12px; color: var(--ink-soft); margin-top: 16px; }
+.contact { font-size: 13px; margin: 8px 0 0; color: var(--ink-soft); }
+
+/* Marker trên bản đồ */
+.pin-price { background: var(--enamel); color: #fff; font: 600 12px var(--font); padding: 2px 6px; border-radius: 4px; border: 1.5px solid #fff; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.35); transform: translate(-50%, -50%); display: inline-block; }
+.pin-price.active { background: var(--ochre); color: #1A2230; }
+.pin-campus { width: 30px; height: 30px; border-radius: 50%; background: var(--ochre); color: #1A2230; display: grid; place-items: center; font: 700 12px var(--font); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.leaflet-container { font-family: var(--font); }
+
+/* Trace */
+.trace { border-top: 1px solid var(--line); background: var(--surface); }
+.trace summary { padding: 10px 20px; cursor: pointer; font-size: 13px; color: var(--ink-soft); }
+.trace-body { max-height: 32vh; overflow-y: auto; padding: 0 20px 14px; }
+.trace-meta { font-size: 12px; color: var(--ink-soft); margin-bottom: 8px; }
+.span-row { display: grid; grid-template-columns: 170px 1fr 70px; gap: 10px; align-items: center; font-size: 12.5px; padding: 3px 0; }
+.span-row .k { font-weight: 600; } .span-row .k small { font-weight: 400; color: var(--ink-soft); margin-left: 4px; }
+.span-row .bar { height: 8px; border-radius: 2px; background: var(--line); position: relative; }
+.span-row .bar i { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: var(--enamel); min-width: 2px; }
+.span-row.guardrail .bar i { background: var(--ochre); } .span-row.tool .bar i { background: var(--moss); } .span-row.llm .bar i { background: var(--brick); }
+.span-row.err .k { color: var(--brick); }
+.span-row .ms { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.span-detail { font-size: 12px; background: var(--surface-2); border-radius: 6px; padding: 8px; margin: 2px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 180px; overflow: auto; }
+
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; grid-template-rows: auto auto; overflow-y: auto; }
+  .app { height: auto; min-height: 100%; }
+  .chat-col { border-right: none; border-bottom: 1px solid var(--line); height: 78vh; }
+  .result-col { grid-template-rows: 300px auto; }
+  .span-row { grid-template-columns: 130px 1fr 56px; }
+  header p { display: none; }
+  header { padding: 10px 14px; }
+  .header-text { flex-basis: 100%; }
+}
+/* isolation: Leaflet dùng z-index 400+ cho các lớp bản đồ; tách riêng để bản đồ không đè lên danh sách phòng */
+.map-wrap { position: relative; min-height: 0; overflow: hidden; isolation: isolate; }
+.map-wrap #map { position: absolute; inset: 0; }
+.map-notice { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 500; background: var(--surface); border: 1px solid var(--brick); color: var(--ink); font-size: 13px; padding: 6px 12px; border-radius: 8px; max-width: 90%; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-text">
+      <h1>Trợ lý tìm trọ Hai Bà Trưng</h1>
+      <p>Quanh Bách khoa, Xây dựng, Kinh tế Quốc dân. Nói nhu cầu của bạn, mình lọc và giải thích từng phòng.</p>
+    </div>
+    <span class="mode" id="mode">Đang kết nối…</span>
+    <button class="btn-quiet" id="reset" type="button">Bắt đầu lại</button>
+  </header>
+
+  <main>
+    <section class="chat-col" aria-label="Hội thoại">
+      <div class="profile">
+        <h2>Hồ sơ tìm phòng của bạn</h2>
+        <div class="chips" id="chips"><span class="chips-empty">Chưa có tiêu chí nào. Mình sẽ ghi nhớ khi bạn trò chuyện.</span></div>
+      </div>
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="examples" id="examples">
+          <p>Thử bắt đầu bằng một câu như:</p>
+          <button class="example" type="button">Mình học Bách khoa, tìm phòng dưới 3 triệu, đi bộ được, có điều hoà và không chung chủ</button>
+          <button class="example" type="button">Em là nữ, học Kinh tế Quốc dân, ở ghép 2 người, tổng chi phí tính cả điện nước tầm 5 triệu</button>
+          <button class="example" type="button">Phòng gần Xây dựng cho nuôi mèo, có gác xép thì tốt</button>
+          <button class="example" type="button">Đặt cọc phòng trọ thế nào để không bị lừa?</button>
+        </div>
+      </div>
+      <div class="typing" id="typing"></div>
+      <form class="composer" id="composer">
+        <label for="input" class="sr-only" style="position:absolute;left:-9999px">Tin nhắn</label>
+        <input id="input" autocomplete="off" placeholder="Nhập nhu cầu tìm phòng…" maxlength="1000">
+        <button id="send" type="submit">Gửi</button>
+      </form>
+    </section>
+
+    <section class="result-col" aria-label="Kết quả">
+      <div class="map-wrap"><div id="map" role="img" aria-label="Bản đồ các phòng gợi ý"></div><p class="map-notice" id="map-notice" hidden></p></div>
+      <div class="results">
+        <div class="results-head">
+          <h2 id="results-title">Phòng gợi ý</h2>
+          <span id="results-count"></span>
+        </div>
+        <div id="room-list" class="room-list"></div>
+        <nav class="pager" id="pager" aria-label="Chuyển trang kết quả" hidden></nav>
+        <p class="empty" id="results-empty">Kết quả sẽ hiện ở đây, xếp theo mức độ phù hợp với hồ sơ của bạn.</p>
+        <div class="relax" id="relax"></div>
+        <p class="demo-note" id="data-note">Toạ độ và khoảng cách là ước lượng theo đường chim bay. Giá và tình trạng phòng có thể đã thay đổi, hãy gọi chủ nhà xác nhận.</p>
+      </div>
+    </section>
+  </main>
+
+  <details class="trace" id="trace">
+    <summary>Xem các bước agent đã chạy</summary>
+    <div class="trace-body" id="trace-body"><p class="trace-meta">Gửi một tin nhắn để xem trace.</p></div>
+  </details>
+</div>
+
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const KEY = "hbt-session";
+let sessionId;
+try { sessionId = sessionStorage.getItem(KEY); } catch (e) {}
+if (!sessionId) {
+  sessionId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).slice(0, 32);
+  try { sessionStorage.setItem(KEY, sessionId); } catch (e) {}
+}
+
+const fmtM = (v) => v >= 1e6 ? (v / 1e6).toFixed(2).replace(/\.?0+$/, "").replace(".", ",") + " triệu" : Math.round(v / 1000) + "k";
+const fmtShort = (v) => (v / 1e6).toFixed(1).replace(/\.0$/, "").replace(".", ",") + "tr";
+const num = (x) => String(x).replace(".", ",");
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function md(text) {
+  const lines = esc(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split("\n");
+  let html = "", inList = false;
+  for (const line of lines) {
+    if (/^\s*[-•]\s+/.test(line)) {
+      if (!inList) { html += "<ul>"; inList = true; }
+      html += "<li>" + line.replace(/^\s*[-•]\s+/, "") + "</li>";
+    } else {
+      if (inList) { html += "</ul>"; inList = false; }
+      if (line.trim()) html += "<p>" + line + "</p>";
+    }
+  }
+  return html + (inList ? "</ul>" : "");
+}
+
+// ---------- Bản đồ ----------
+const hasMap = typeof L !== "undefined";
+const map = hasMap ? L.map("map").setView([21.0045, 105.8505], 15) : null;
+
+// Nền bản đồ: OpenStreetMap (không cần API key) -> lỗi thì dùng OpenStreetMap France -> vẫn lỗi thì báo
+const ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+function tileSources() {
+  return [
+    { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      opts: { maxZoom: 19, attribution: ATTR, referrerPolicy: "strict-origin-when-cross-origin" } },
+    { url: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+      opts: { subdomains: "abc", maxZoom: 19, attribution: ATTR + ', nền bản đồ <a href="https://www.hotosm.org/">HOT</a> / OSM France' } },
+  ];
+}
+let tiles = null;
+function useTiles(index) {
+  const sources = tileSources();
+  if (tiles) map.removeLayer(tiles);
+  if (index >= sources.length) {
+    const n = $("map-notice");
+    n.textContent = "Không tải được nền bản đồ. Kiểm tra kết nối Internet hoặc thử mạng khác; vị trí các phòng vẫn hiển thị.";
+    n.hidden = false;
+    return;
+  }
+  let ok = 0, fail = 0;
+  tiles = L.tileLayer(sources[index].url, sources[index].opts);
+  tiles.on("tileload", () => { ok++; $("map-notice").hidden = true; });
+  tiles.on("tileerror", () => { if (++fail >= 4 && ok === 0) useTiles(index + 1); });
+  tiles.addTo(map);
+  tiles.bringToBack();
+}
+if (hasMap) {
+  useTiles(0);
+  window.addEventListener("resize", () => map.invalidateSize());
+}
+if (!hasMap) document.getElementById("map").textContent = "Không tải được thư viện bản đồ.";
+const layer = hasMap ? L.layerGroup().addTo(map) : null;
+const markers = {};
+let activeId = null;
+
+const CAMPUS_ABBR = { hust: "BK", neu: "KT", huce: "XD" };
+
+function drawMap(data) {
+  if (!hasMap) return;
+  layer.clearLayers();
+  Object.keys(markers).forEach((k) => delete markers[k]);
+  const pts = [];
+  let bounds = null;
+  if (data.campus) {
+    const c = data.campus;
+    L.marker([c.lat, c.lon], { icon: L.divIcon({ className: "", html: `<div class="pin-campus" title="${esc(c.name)}">${CAMPUS_ABBR[c.id] || esc(c.short_name.slice(0, 2))}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) })
+      .bindTooltip(c.name).addTo(layer);
+    if (data.profile.max_distance_km) {
+      const circle = L.circle([c.lat, c.lon], { radius: data.profile.max_distance_km * 1000, color: getComputedStyle(document.documentElement).getPropertyValue("--ochre").trim(), weight: 1.5, dashArray: "6 6", fillOpacity: 0.06 }).addTo(layer);
+      bounds = circle.getBounds();
+    }
+    pts.push([c.lat, c.lon]);
+  }
+  for (const r of data.rooms) {
+    if (r.lat == null) continue;
+    const icon = L.divIcon({ className: "", html: `<span class="pin-price" data-id="${r.id}">${fmtShort(r.price)}</span>`, iconSize: [0, 0] });
+    const m = L.marker([r.lat, r.lon], { icon, keyboard: true, title: `${r.id}: ${r.title}` }).addTo(layer);
+    m.on("click", () => selectRoom(r.id, true));
+    markers[r.id] = m;
+    pts.push([r.lat, r.lon]);
+  }
+  map.invalidateSize();
+  if (pts.length) {
+    const b = L.latLngBounds(pts);
+    if (bounds) b.extend(bounds);
+    if (pts.length > 1 || bounds) map.fitBounds(b, { padding: [24, 24], maxZoom: 16 });
+    else map.setView(pts[0], 16);
+  }
+}
+
+function selectRoom(id, scroll) {
+  activeId = id;
+  document.querySelectorAll(".room").forEach((el) => el.classList.toggle("active", el.dataset.id === id));
+  document.querySelectorAll(".pin-price").forEach((el) => el.classList.toggle("active", el.dataset.id === id));
+  const m = markers[id];
+  if (m && hasMap) map.panTo(m.getLatLng());
+  if (scroll) document.querySelector(`.room[data-id="${id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+// ---------- Kết quả ----------
+// Tổng tiền ước tính mỗi tháng: tổng, khoảng dao động theo lượng điện, từng khoản, khoản tin không ghi
+function costBox(r) {
+  const c = r.monthly_cost;
+  const kwhPrice = c.electricity_kwh_assumed ? Math.round(c.electricity / c.electricity_kwh_assumed) : 0;
+  const items = [["Tiền phòng", c.rent], [`Điện (~${c.electricity_kwh_assumed} kWh)`, c.electricity], ["Nước", c.water],
+    ["Mạng", c.internet], ["Dịch vụ", c.service], ["Gửi xe", c.parking]];
+  const shown = items.filter(([, v]) => v > 0);
+  const missing = items.slice(2).filter(([, v]) => !v).map(([k]) => k.toLowerCase());
+  const notes = [];
+  if (c.estimated_items?.includes("electricity_price")) notes.push(`Tin chưa ghi giá điện, đang tính ${kwhPrice.toLocaleString("vi-VN")}đ/kWh.`);
+  if (c.estimated_items?.includes("water")) notes.push("Tin chưa ghi tiền nước, đang tính theo mức phổ biến.");
+  if (missing.length) notes.push(`Tin không ghi phí ${missing.join(", ")} (có thể đã gồm trong tiền phòng), nên hỏi chủ nhà.`);
+  const range = c.total_high > c.total_low ? `<p class="cost-sub">Khoảng ${fmtM(c.total_low)} đến ${fmtM(c.total_high)}, tuỳ lượng điện dùng</p>` : "";
+  const per = c.occupants > 1 ? `<p class="cost-sub">~${fmtM(c.per_person)} mỗi người (${c.occupants} người ở)</p>` : "";
+  return `<section class="cost" aria-label="Tổng tiền ước tính mỗi tháng">
+      <div class="cost-total"><span>Tổng ước tính mỗi tháng</span><b>${fmtM(c.total)}</b></div>${range}${per}
+      <dl class="cost-items">${shown.map(([k, v]) => `<dt>${k}</dt><dd>${fmtM(v)}</dd>`).join("")}</dl>
+      ${notes.length ? `<p class="cost-note">${notes.join(" ")}</p>` : ""}
+    </section>`;
+}
+
+let lastData = null;  // phản hồi chat gần nhất: giữ trường và hồ sơ để vẽ lại bản đồ khi chuyển trang
+
+function renderRooms(data) {
+  const list = $("room-list");
+  list.innerHTML = "";
+  $("relax").innerHTML = "";
+  const n = data.total_matches;
+  if (n == null) return;
+  lastData = data;
+  renderCount(data.page, n, data.rooms.length);
+  renderPager(data.page);
+  $("results-empty").hidden = n > 0;
+  if (!n) {
+    $("results-empty").textContent = "Chưa có phòng đạt đủ tiêu chí. Thử nới một tiêu chí dưới đây hoặc xoá bớt nhãn trong hồ sơ.";
+    for (const s of data.relax_suggestions || []) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = `${s.suggestion[0].toUpperCase() + s.suggestion.slice(1)} (${s.result_count} phòng)`;
+      b.onclick = async () => {
+        const res = await fetch(`/api/relax/${sessionId}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ constraints: s.constraints }) });
+        if (res.ok) { renderChips((await res.json()).profile_chips); addMsg("user", `Đồng ý ${s.suggestion}`); send("Tìm lại theo hồ sơ hiện tại", true); }
+      };
+      $("relax").appendChild(b);
+    }
+  }
+  renderRoomCards(data.rooms);
+  drawMap(data);
+}
+
+function renderCount(page, n, shown) {
+  if (!n) { $("results-count").textContent = ""; return; }
+  if (!page) { $("results-count").textContent = `Hiển thị ${shown} trên ${n} phòng phù hợp`; return; }
+  const start = (page.page - 1) * page.page_size + 1;
+  $("results-count").textContent = `Phòng ${start}–${start + shown - 1} trên ${n} phòng phù hợp`;
+}
+
+// Danh sách số trang gọn: 1 … 4 5 6 … 18
+function pageNumbers(cur, total) {
+  const set = new Set([1, total, cur - 1, cur, cur + 1].filter((x) => x >= 1 && x <= total));
+  const nums = [...set].sort((a, b) => a - b);
+  const out = [];
+  nums.forEach((x, i) => { if (i && x - nums[i - 1] > 1) out.push(null); out.push(x); });
+  return out;
+}
+
+function renderPager(page) {
+  const nav = $("pager");
+  nav.innerHTML = "";
+  nav.hidden = !page || page.total_pages <= 1;
+  if (nav.hidden) return;
+  const btn = (label, target, opts = {}) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    if (opts.aria) b.setAttribute("aria-label", opts.aria);
+    if (opts.current) b.setAttribute("aria-current", "page");
+    b.disabled = !!opts.disabled;
+    if (!opts.current && !opts.disabled) b.onclick = () => goPage(target);
+    nav.appendChild(b);
+  };
+  btn("‹ Trước", page.page - 1, { disabled: page.page <= 1, aria: "Trang trước" });
+  for (const x of pageNumbers(page.page, page.total_pages)) {
+    if (x == null) { const g = document.createElement("span"); g.className = "gap"; g.textContent = "…"; nav.appendChild(g); continue; }
+    btn(String(x), x, { current: x === page.page, aria: `Trang ${x}` });
+  }
+  btn("Sau ›", page.page + 1, { disabled: page.page >= page.total_pages, aria: "Trang sau" });
+}
+
+async function goPage(n) {
+  if (!lastData) return;
+  const list = $("room-list");
+  list.classList.add("loading");
+  try {
+    const res = await fetch(`/api/results/${sessionId}?page=${n}`);
+    if (!res.ok) throw new Error(`Máy chủ trả về lỗi ${res.status}`);
+    const page = await res.json();
+    lastData = { ...lastData, rooms: page.rooms, total_matches: page.total_matches,
+                 page: { page: page.page, total_pages: page.total_pages, page_size: page.page_size, total_matches: page.total_matches } };
+    renderCount(lastData.page, page.total_matches, page.rooms.length);
+    renderPager(lastData.page);
+    renderRoomCards(page.rooms);
+    drawMap(lastData);
+    document.querySelector(".results").scrollTo({ top: 0 });
+    $("pager").querySelector('[aria-current="page"]')?.focus();
+  } catch (err) {
+    addMsg("bot", `Không chuyển được trang: ${err.message}. Thử lại sau giây lát.`, { blocked: true });
+  } finally {
+    list.classList.remove("loading");
+  }
+}
+
+function renderRoomCards(rooms) {
+  const list = $("room-list");
+  list.innerHTML = "";
+  activeId = null;
+  for (const r of rooms) {
+    const el = document.createElement("article");
+    el.className = "room";
+    el.dataset.id = r.id;
+    el.tabIndex = 0;
+    const dist = r.distance_km != null ? `<span>Cách trường <b>${num(r.distance_km)} km</b></span>` : "";
+    el.innerHTML = `
+      <div class="room-top">
+        <div class="plate"><div class="plate-inner"><span class="no">${r.id}</span><span class="price">${fmtShort(r.price)}</span></div></div>
+        <div><h3>${esc(r.title)}</h3><p class="addr">${esc(r.address)}${r.old_ward ? ` <span title="Phường cũ">(trước đây: ${esc(r.old_ward)})</span>` : ""}</p></div>
+      </div>
+      <div class="facts"><span><b>${r.area_m2 != null ? num(r.area_m2) + " m²" : "Chưa rõ m²"}</b></span>${dist}<span>Cọc ${num(r.deposit_months)} tháng</span></div>
+      ${costBox(r)}
+      <ul class="reasons">${r.match_reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${r.caveats.length ? `<ul class="caveats">${r.caveats.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${r.contact ? `<p class="contact">Liên hệ: <b>${esc(r.contact)}</b></p>` : ""}`;
+    el.addEventListener("click", (e) => { if (!e.target.closest("details")) selectRoom(r.id, false); });
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter") selectRoom(r.id, false); });
+    list.appendChild(el);
+  }
+}
+
+// ---------- Hồ sơ ----------
+function renderChips(chips) {
+  const box = $("chips");
+  box.innerHTML = "";
+  if (!chips.length) { box.innerHTML = '<span class="chips-empty">Chưa có tiêu chí nào. Mình sẽ ghi nhớ khi bạn trò chuyện.</span>'; return; }
+  for (const c of chips) {
+    const el = document.createElement("span");
+    el.className = "chip" + (c.soft ? " soft" : "");
+    el.innerHTML = `${esc(c.label)}<button type="button" aria-label="Bỏ tiêu chí ${esc(c.label)}">×</button>`;
+    el.querySelector("button").onclick = () => removeChip(c.key);
+    box.appendChild(el);
+  }
+}
+
+async function removeChip(key) {
+  const res = await fetch(`/api/profile/${sessionId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ remove: [key] }) });
+  if (res.ok) { renderChips((await res.json()).profile_chips); send("Tìm lại theo hồ sơ hiện tại", true); }
+}
+
+// ---------- Trace ----------
+function renderTrace(t) {
+  const total = Math.max(t.total_ms, 1);
+  const tags = Object.entries(t.tags).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(", ");
+  let html = `<p class="trace-meta">Trace ${t.trace_id}, tổng ${t.total_ms} ms${tags ? ", " + esc(tags) : ""}</p>`;
+  t.spans.forEach((s, i) => {
+    const left = (s.start_ms / total) * 100, width = (s.duration_ms / total) * 100;
+    const flag = s.attrs && s.attrs.triggered ? " ⚑" : "";
+    html += `<div class="span-row ${s.kind} ${s.status === "error" ? "err" : ""}" data-i="${i}" role="button" tabindex="0">
+      <span class="k">${esc(s.name)}${flag}<small>${s.kind}</small></span>
+      <span class="bar"><i style="left:${left}%;width:${width}%"></i></span><span class="ms">${s.duration_ms} ms</span></div>`;
+  });
+  $("trace-body").innerHTML = html;
+  $("trace-body").querySelectorAll(".span-row").forEach((row) => {
+    const toggle = () => {
+      const next = row.nextElementSibling;
+      if (next && next.classList.contains("span-detail")) { next.remove(); return; }
+      const s = t.spans[+row.dataset.i];
+      const d = document.createElement("div");
+      d.className = "span-detail";
+      d.textContent = JSON.stringify({ input: s.input, output: s.output, attrs: s.attrs, error: s.error }, null, 2);
+      row.after(d);
+    };
+    row.onclick = toggle;
+    row.onkeydown = (e) => { if (e.key === "Enter") toggle(); };
+  });
+}
+
+// ---------- Hội thoại ----------
+function addMsg(role, text, extra) {
+  $("examples")?.remove();
+  const el = document.createElement("div");
+  el.className = `msg ${role}` + (extra?.blocked ? " blocked" : "");
+  el.innerHTML = role === "user" ? esc(text) : md(text);
+  if (extra?.knowledge?.length) {
+    const src = document.createElement("div");
+    src.className = "src";
+    src.textContent = "Tài liệu tham khảo: " + [...new Set(extra.knowledge.map((k) => k.title))].join("; ");
+    el.appendChild(src);
+  }
+  $("messages").appendChild(el);
+  $("messages").scrollTop = $("messages").scrollHeight;
+}
+
+async function send(text, silent) {
+  text = text.trim();
+  if (!text) return;
+  if (!silent) addMsg("user", text);
+  $("send").disabled = true;
+  $("typing").textContent = "Đang tìm phòng phù hợp…";
+  try {
+    const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session_id: sessionId, message: text }) });
+    if (!res.ok) throw new Error(`Máy chủ trả về lỗi ${res.status}`);
+    const data = await res.json();
+    addMsg("bot", data.answer, data);
+    renderChips(data.profile_chips);
+    renderRooms(data);
+    renderTrace(data.trace);
+  } catch (err) {
+    addMsg("bot", `Không gửi được tin nhắn: ${err.message}. Kiểm tra máy chủ còn chạy rồi thử lại.`, { blocked: true });
+  } finally {
+    $("send").disabled = false;
+    $("typing").textContent = "";
+    $("input").focus();
+  }
+}
+
+$("composer").addEventListener("submit", (e) => { e.preventDefault(); const v = $("input").value; $("input").value = ""; send(v); });
+document.querySelectorAll(".example").forEach((b) => b.addEventListener("click", () => send(b.textContent)));
+$("reset").onclick = async () => {
+  await fetch(`/api/reset/${sessionId}`, { method: "POST" });
+  location.reload();
+};
+fetch("/api/health").then((r) => r.json()).then((h) => {
+  $("mode").textContent = h.mode === "llm" ? `LLM: ${h.model}` : "Chế độ quy tắc (chưa có API key)";
+  if (h.is_demo) $("data-note").textContent = "Dữ liệu phòng là dữ liệu minh hoạ để demo. " + $("data-note").textContent;
+}).catch(() => { $("mode").textContent = "Mất kết nối máy chủ"; });
+</script>
+</body>
+</html>

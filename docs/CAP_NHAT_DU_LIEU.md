@@ -1,6 +1,6 @@
 # Cập nhật dữ liệu phòng trọ từ Google Sheet
 
-Từ 11/2026, sản phẩm dùng **dữ liệu thật** do nhóm thu thập trong Google Sheet "Data phòng trọ". 96 phòng minh hoạ cũ đã bị xoá khỏi `data/rooms.json`. Mỗi lần nhóm sửa Sheet, làm lại 4 bước dưới đây.
+Từ 11/2026, sản phẩm dùng **dữ liệu thật** do nhóm thu thập trong Google Sheet "Data phòng trọ". . Mỗi lần nhóm sửa Sheet, làm lại 4 bước dưới đây.
 
 ## 1. Tải Sheet về máy
 

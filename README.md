@@ -7,7 +7,7 @@ AI Agent giúp sinh viên tìm phòng trọ quanh ĐH Bách khoa, ĐH Xây dựn
 | Bài nộp | Link |
 |---|---|
 | Slides | [link slides] |
-| Video giới thiệu và demo | [link video] |
+| Video giới thiệu và demo | https://drive.google.com/file/d/1-8vOLjNdaUeklyIM7lkNDoRRUpanj-ha/view?usp=sharing |
 | Thuyết trình kỹ thuật | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
 
 ## Mục lục
